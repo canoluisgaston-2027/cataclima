@@ -14,12 +14,15 @@ Cataclima es un panel web de alertas tempranas para San Fernando del Valle de Ca
 - Mantener una interfaz responsive y profesional para escritorio y móvil.
 
 ## Fuentes y honestidad de datos
-- El tiempo actual y el pronóstico se obtienen desde Open-Meteo en el cliente cuando la red está disponible.
-- Las tormentas del mapa son una capa de demostración hasta conectar un proveedor de radar/descargas eléctricas con cobertura confiable para Catamarca.
-- La interfaz debe mostrar el modo de datos y no debe afirmar que una tormenta es oficial si la fuente no está conectada.
+- El backend consulta OpenWeather One Call cuando la credencial y el endpoint están habilitados.
+- Open-Meteo funciona como fallback real para condiciones, pronóstico y señales puntuales alrededor de la ciudad.
+- RainViewer aporta tiles radar de precipitación para uso personal; la interfaz debe mostrar su atribución y disponibilidad.
+- Las tormentas del mapa son señales estimadas a partir de puntos meteorológicos, no trayectorias oficiales de radar; la dirección y el ETA deben identificarse como estimaciones.
+- Las alertas oficiales solo se muestran cuando el proveedor entrega alertas de agencias nacionales; Open-Meteo no debe presentarse como fuente de alertas oficiales.
+- La interfaz debe mostrar el proveedor, el modo de datos y la hora de actualización, sin inventar marcas cuando no hay señales.
 
 ## Fuera de alcance inmediato
 - Envío de SMS, WhatsApp o notificaciones push.
 - Diagnóstico meteorológico oficial o reemplazo de Defensa Civil/SMN.
 - Grabación de datos históricos en una base persistente.
-- Cobertura de radar de alta resolución sin proveedor configurado.
+- Cobertura de radar Doppler de alta resolución, geometría oficial de células o nowcasting garantizado para Catamarca.

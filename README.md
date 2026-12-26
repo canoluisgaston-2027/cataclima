@@ -2,26 +2,38 @@
 
 Panel meteorológico y de alertas tempranas para **San Fernando del Valle de Catamarca, Argentina**.
 
-Cataclima está diseñado para leer rápidamente las condiciones actuales, consultar el pronóstico extendido y visualizar tormentas cercanas al centro de la ciudad mediante una interfaz moderna, responsive y orientada a la toma de decisiones.
+Cataclima está pensado para uso personal: muestra condiciones actuales, pronóstico extendido, señales cercanas de precipitación/tormenta y alertas oficiales disponibles, con una interfaz responsive para computadora y teléfono.
 
-## Qué incluye
+## Qué funciona
 
-- Temperatura actual, sensación térmica, humedad, viento y precipitación.
+- Temperatura, sensación térmica, humedad, viento, dirección y precipitación actuales.
 - Pronóstico extendido de siete días.
-- Indicador de riesgo para el centro de San Fernando del Valle.
-- Mapa radar estilizado con tormentas seleccionables.
-- Distancia estimada, dirección, velocidad, intensidad y tiempo de llegada de cada célula.
-- Centro de alertas con recomendaciones y estado de fuentes.
-- Diseño optimizado para escritorio y teléfonos.
-- Sincronización visible y diferenciación entre datos en vivo y datos de demostración.
+- Mapa centrado en Catamarca con tiles de precipitación radar reales.
+- Capa de radar provista por [RainViewer](https://www.rainviewer.com/), con actualización de metadatos y proxy backend.
+- Señales cercanas calculadas con puntos meteorológicos alrededor de la ciudad, incluyendo distancia, intensidad, dirección estimada, velocidad y ETA aproximada.
+- Centro de alertas que muestra alertas de agencias nacionales cuando OpenWeather One Call las entrega.
+- Fuente y hora de actualización visibles en la interfaz.
+- Diseño oscuro, moderno y usable desde pantallas pequeñas.
 
-## Estado de los datos
+## Fuentes y honestidad de datos
 
-El tiempo actual y el pronóstico se consultan desde [Open-Meteo](https://open-meteo.com/) utilizando las coordenadas de San Fernando del Valle de Catamarca.
+El backend expone `GET /api/weather/dashboard` y mantiene las credenciales fuera del navegador.
 
-La capa de tormentas del mapa se encuentra actualmente en **modo demostración**. Su objetivo es mostrar la experiencia de monitoreo y la lógica visual de riesgo. Para utilizarla como alerta operativa se debe conectar un proveedor de radar, descargas eléctricas o nowcasting con cobertura confiable para Catamarca.
+1. **OpenWeather One Call 3.0** es la fuente preferida para condiciones, pronóstico, alertas de agencias nacionales y señales puntuales cuando `OPENWEATHER_API_KEY` está habilitada para esos endpoints.
+2. **Open-Meteo** funciona como fallback real para condiciones y pronóstico, y también aporta señales puntuales cuando OpenWeather no está disponible. No se generan células ficticias.
+3. **RainViewer** aporta los tiles de precipitación radar. Su API pública es apta para uso personal/educativo, no tiene SLA y requiere atribución visible.
+4. Las marcas de tormenta son **señales estimadas**, no polígonos oficiales de células ni seguimiento Doppler. La dirección y el ETA se calculan con el viento reportado por el punto; deben confirmarse con el radar y el SMN.
+5. Las alertas oficiales solo se muestran cuando el proveedor de alertas las devuelve. Open-Meteo no se presenta como fuente de alertas oficiales.
 
-Cataclima es una herramienta informativa y no reemplaza las indicaciones del Servicio Meteorológico Nacional, Defensa Civil ni otros organismos oficiales.
+Si OpenWeather responde con `401` o la suscripción One Call no está habilitada, Cataclima continúa mostrando datos meteorológicos reales de Open-Meteo y deja identificado el proveedor activo. Para habilitar alertas oficiales agregadas, hay que corregir o activar la suscripción de OpenWeather en la configuración protegida del proyecto.
+
+Cataclima es informativo y no reemplaza las indicaciones del [Servicio Meteorológico Nacional](https://www.argentina.gob.ar/smn), Defensa Civil ni otros organismos oficiales.
+
+## Configuración segura
+
+La aplicación usa `OPENWEATHER_API_KEY` únicamente en el backend. La clave se configura mediante los secretos protegidos de Webdev y no debe escribirse en el frontend, en GitHub, en logs ni en la documentación.
+
+El proxy interno `GET /api/weather/radar/:layer/:z/:x/:y` evita que el cliente dependa de una clave para cargar la capa radar. El endpoint acepta las capas visuales previstas, pero actualmente las sirve mediante RainViewer.
 
 ## Requisitos
 
@@ -39,6 +51,8 @@ pnpm dev
 
 Luego abrí `http://localhost:3000`.
 
+Para que OpenWeather funcione en una instalación local, definí `OPENWEATHER_API_KEY` en el entorno del servidor. Si no está disponible, el fallback de Open-Meteo seguirá funcionando para condiciones, pronóstico y señales.
+
 ## Comandos disponibles
 
 ```bash
@@ -54,20 +68,21 @@ pnpm start     # servidor de producción
 ```text
 client/src/pages/Home.tsx       Dashboard principal
 client/src/index.css            Sistema visual y responsive
-client/public/                  Archivos públicos del frontend
-server/                         Servidor Express y procedimientos tRPC
-drizzle/                        Esquema y migraciones de base de datos
+server/_core/weather.ts         Adaptadores OpenWeather/Open-Meteo/RainViewer
+server/_core/index.ts           Registro de rutas HTTP
+client/public/manus-routes.json Rutas públicas del producto
 architecture.md                 Decisiones de arquitectura y diseño
 requirements.md                 Requisitos de producto
+research/                       Investigación de proveedores
 ```
 
-## Próximos pasos sugeridos
+## Próximos pasos posibles
 
-1. Conectar una fuente de radar o actividad eléctrica con cobertura de Catamarca.
-2. Integrar alertas oficiales del SMN y mostrar su vigencia y severidad.
-3. Agregar historial de tormentas y seguimiento temporal.
-4. Incorporar notificaciones para umbrales de distancia, intensidad y trayectoria.
-5. Añadir una pantalla de configuración para el punto de referencia y el umbral de riesgo.
+- Integrar una fuente oficial del SMN si se dispone de un endpoint o feed autorizado y estable.
+- Agregar animación temporal de frames de radar.
+- Incorporar historial local y umbrales personalizables.
+- Añadir notificaciones personales para distancia, intensidad o alertas oficiales.
+- Convertir el dashboard en PWA instalable o wrapper móvil si se necesita una aplicación tipo APK.
 
 ## Licencia
 

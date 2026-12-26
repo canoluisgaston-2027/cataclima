@@ -3,8 +3,10 @@
 ## Arquitectura
 - Frontend React + TypeScript servido por Vite/Express del template web-db-user.
 - Vista principal en `client/src/pages/Home.tsx`.
-- Datos meteorológicos actuales y pronóstico consultados desde Open-Meteo directamente en el navegador, con fallback local para que la experiencia siga siendo legible sin red.
-- Capa de tormentas representada como modelo de datos tipado y visualizada en SVG/CSS; queda aislada para reemplazarse por un feed de radar o descargas eléctricas.
+- El frontend consulta `/api/weather/dashboard`; las claves y la lógica de proveedores permanecen en `server/_core/weather.ts`.
+- OpenWeather One Call es la fuente preferida para condiciones, pronóstico y alertas; Open-Meteo es fallback real para condiciones, pronóstico y señales puntuales.
+- El proxy `/api/weather/radar/:layer/:z/:x/:y` consulta metadatos y tiles de RainViewer, con caché de cinco minutos y sin clave en el navegador.
+- La capa de tormentas se calcula desde puntos meteorológicos alrededor del centro y se visualiza como señal estimada en CSS; no se presenta como una geometría oficial de radar.
 - `/manus-routes.json` declara las vistas públicas del producto.
 
 ## Dirección visual
