@@ -53,6 +53,16 @@ Luego abrí `http://localhost:3000`.
 
 Para que OpenWeather funcione en una instalación local, definí `OPENWEATHER_API_KEY` en el entorno del servidor. Si no está disponible, el fallback de Open-Meteo seguirá funcionando para condiciones, pronóstico y señales.
 
+## Uso desde el celular como PWA
+
+Cataclima ya incluye manifest, iconos y service worker. Para instalarla en el teléfono hace falta abrirla desde una URL HTTPS del preview o de una publicación, no desde un archivo local.
+
+En **Android**, abrí la URL en Chrome, esperá a que cargue el panel, tocá el menú de tres puntos y elegí **Instalar aplicación** o **Agregar a pantalla principal**.
+
+En **iPhone**, abrí la URL en Safari, tocá **Compartir**, elegí **Agregar a pantalla de inicio** y confirmá con **Agregar**. La aplicación se abrirá sin la barra normal del navegador.
+
+El service worker cachea el shell visual para mejorar la apertura, pero las consultas meteorológicas `/api/` no se cachean: al abrir la PWA intenta obtener datos actuales nuevamente.
+
 ## Comandos disponibles
 
 ```bash
@@ -82,7 +92,7 @@ research/                       Investigación de proveedores
 - Agregar animación temporal de frames de radar.
 - Incorporar historial local y umbrales personalizables.
 - Añadir notificaciones personales para distancia, intensidad o alertas oficiales.
-- Convertir el dashboard en PWA instalable o wrapper móvil si se necesita una aplicación tipo APK.
+- Empaquetar la PWA como wrapper móvil si más adelante se necesita una aplicación tipo APK.
 
 ## Licencia
 
